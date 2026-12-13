@@ -146,6 +146,8 @@ enum ProtocolVersion {
 message IntParam {
     string name = 1; // Name of the parameter
     int32 value = 2; // Value of the parameter
+    int32 default_value = 3; // Default value of the parameter, only valid if has_default_value is set
+    bool has_default_value = 4; // Whether the default value is known
 }
 
 /*
@@ -154,6 +156,8 @@ message IntParam {
 message FloatParam {
     string name = 1; // Name of the parameter
     float value = 2; // Value of the parameter
+    float default_value = 3; // Default value of the parameter, only valid if has_default_value is set
+    bool has_default_value = 4; // Whether the default value is known
 }
 
 /*

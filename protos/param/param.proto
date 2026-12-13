@@ -55,6 +55,14 @@ service ParamService {
      * Default is the autopilot component (1), and Version (0).
      */
     rpc SelectComponent(SelectComponentRequest) returns(SelectComponentResponse) { option (mavsdk.options.async_type) = SYNC; }
+    /*
+     * Clear the parameter cache of the selected component.
+     *
+     * Parameters are cached on disk so that GetAllParams can skip the download
+     * if they have not changed. After clearing the cache, the next GetAllParams
+     * downloads all parameters from the vehicle again.
+     */
+    rpc ClearCache(ClearCacheRequest) returns(ClearCacheResponse) { option (mavsdk.options.async_type) = SYNC; }
 }
 
 message GetParamIntRequest {
@@ -119,6 +127,11 @@ message SelectComponentResponse {
 message SelectComponentRequest {
     int32 component_id = 1; // MAVLink component Id of component to select
     ProtocolVersion protocol_version = 2; // Protocol version
+}
+
+message ClearCacheRequest {}
+message ClearCacheResponse {
+    ParamResult param_result = 1;
 }
 
 // Parameter version

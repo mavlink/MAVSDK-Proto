@@ -835,7 +835,7 @@ message AngularVelocityFrd {
 // MagneticFieldFrd message type.
 message MagneticFieldFrd {
     float forward_gauss = 1 [(mavsdk.options.default_value)="NaN"]; // Magnetic field in forward direction measured in Gauss
-    float right_gauss = 2 [(mavsdk.options.default_value)="NaN"]; // Magnetic field in East direction measured in Gauss
+    float right_gauss = 2 [(mavsdk.options.default_value)="NaN"]; // Magnetic field in right direction measured in Gauss
     float down_gauss = 3 [(mavsdk.options.default_value)="NaN"]; // Magnetic field in Down direction measured in Gauss
 }
 

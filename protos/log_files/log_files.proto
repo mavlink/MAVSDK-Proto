@@ -76,7 +76,7 @@ message Entry {
 
 // Result type.
 message LogFilesResult {
-    // Possible results returned for calibration commands
+    // Possible results returned for log file requests
     enum Result {
         RESULT_UNKNOWN = 0; // Unknown result
         RESULT_SUCCESS = 1; // Request succeeded

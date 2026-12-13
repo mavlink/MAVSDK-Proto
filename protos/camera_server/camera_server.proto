@@ -27,7 +27,7 @@ service CameraServerService {
     // Subscribe to start video requests. Each request received should respond to using RespondStartVideo
     rpc SubscribeStartVideo(SubscribeStartVideoRequest) returns(stream StartVideoResponse) { option (mavsdk.options.async_type) = ASYNC; }
 
-    // Subscribe to stop video requests. Each request received should respond using StopVideoResponse
+    // Respond to start video request from SubscribeStartVideo.
     rpc RespondStartVideo(RespondStartVideoRequest) returns(RespondStartVideoResponse) { option (mavsdk.options.async_type) = SYNC; }
 
     // Subscribe to stop video requests. Each request received should response to using RespondStopVideo
@@ -542,7 +542,7 @@ message Information {
 
 // Type to represent video streaming settings
 message VideoStreaming {
-    bool has_rtsp_server = 1; // True if the capture was successful
+    bool has_rtsp_server = 1; // True if the camera has an RTSP server
     string rtsp_uri = 2; // RTSP URI (e.g. rtsp://192.168.1.42:8554/live)
 }
 
@@ -683,7 +683,7 @@ message TrackingPointCommandResponse {
 
 message SubscribeTrackingRectangleCommandRequest {}
 message TrackingRectangleCommandResponse {
-    TrackRectangle track_rectangle = 1; // The point to track if a point is to be tracked
+    TrackRectangle track_rectangle = 1; // The rectangle to track if a rectangle is to be tracked
 }
 
 message SubscribeTrackingOffCommandRequest {}
@@ -745,7 +745,7 @@ message SetFieldOfViewResponse {
 message TrackPoint {
     float point_x = 1; // Point to track x value (normalized 0..1, 0 is left, 1 is right).
     float point_y = 2; // Point to track y value (normalized 0..1, 0 is top, 1 is bottom).
-    float radius = 3; // Point to track y value (normalized 0..1, 0 is top, 1 is bottom).
+    float radius = 3; // Point radius (normalized 0..1, 0 is one pixel, 1 is full image width).
 }
 
 // Rectangle description type

@@ -179,7 +179,7 @@ message FloatParam {
 }
 
 /*
- * Type for float parameters.
+ * Type for custom parameters.
  */
 message CustomParam {
     string name = 1; // Name of the parameter
@@ -205,7 +205,7 @@ message ParamServerResult {
         RESULT_WRONG_TYPE = 3; // Wrong type
         RESULT_PARAM_NAME_TOO_LONG = 4; // Parameter name too long (> 16)
         RESULT_NO_SYSTEM = 5; // No system available
-        RESULT_PARAM_VALUE_TOO_LONG = 6; // Parameter name too long (> 128)
+        RESULT_PARAM_VALUE_TOO_LONG = 6; // Parameter value too long (> 128)
         RESULT_PARAM_PROVIDED_TOO_LATE = 7; // New params have to be provided before the param set is locked down
     }
 

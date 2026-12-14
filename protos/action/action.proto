@@ -292,8 +292,8 @@ message SetActuatorResponse {
 
 // Commanded values for relays
 enum RelayCommand {
-    RELAY_COMMAND_ON = 0; // Turn the relay off
-    RELAY_COMMAND_OFF = 1; // Turn the relay on.
+    RELAY_COMMAND_ON = 0; // Turn the relay on
+    RELAY_COMMAND_OFF = 1; // Turn the relay off.
 }
 message SetRelayRequest {
     int32 index = 1; // Index of relay (starting with 0)

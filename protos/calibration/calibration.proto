@@ -36,6 +36,15 @@ service CalibrationService {
     }
     // Cancel ongoing calibration process.
     rpc Cancel(CancelRequest) returns(CancelResponse) { option (mavsdk.options.async_type) = SYNC; }
+    /*
+     * Confirm that the vehicle is in the position requested during accelerometer calibration.
+     *
+     * ArduPilot waits for this confirmation before it samples each position. Call it once the
+     * vehicle is placed and still, whenever the progress data has 'awaiting_confirmation' set.
+     *
+     * Not used for PX4, which detects the vehicle position by itself. Returns 'Unsupported' there.
+     */
+    rpc ConfirmVehiclePosition(ConfirmVehiclePositionRequest) returns(ConfirmVehiclePositionResponse) { option (mavsdk.options.async_type) = SYNC; }
 }
 
 message SubscribeCalibrateGyroRequest {}
@@ -73,6 +82,11 @@ message CancelResponse {
     CalibrationResult calibration_result = 1;
 }
 
+message ConfirmVehiclePositionRequest {}
+message ConfirmVehiclePositionResponse {
+    CalibrationResult calibration_result = 1;
+}
+
 // Result type.
 message CalibrationResult {
     // Possible results returned for calibration commands
@@ -106,4 +120,6 @@ message ProgressData {
 
     bool has_status_text = 3 [(mavsdk.options.default_value)="false"]; // Whether this ProgressData contains a 'status_text' or not
     string status_text = 4; // Instruction text
+
+    bool awaiting_confirmation = 5 [(mavsdk.options.default_value)="false"]; // Whether the vehicle waits for 'confirm_vehicle_position' (ArduPilot accelerometer calibration only, never set for PX4)
 }

@@ -1,0 +1,227 @@
+syntax = "proto3";
+
+package mavsdk.rpc.remote_id;
+
+import "mavsdk_options.proto";
+
+option java_package = "io.mavsdk.remote_id";
+option java_outer_classname = "RemoteIdProto";
+
+/*
+ * Provide ground-station side Open Drone ID (Remote ID) support.
+ *
+ * Configures and streams operator/UA identification and operator location
+ * messages (OPEN_DRONE_ID_BASIC_ID, OPEN_DRONE_ID_OPERATOR_ID,
+ * OPEN_DRONE_ID_SELF_ID, OPEN_DRONE_ID_SYSTEM) to the vehicle or onboard
+ * Remote ID transmitter, and exposes arming readiness from
+ * OPEN_DRONE_ID_ARM_STATUS.
+ */
+service RemoteIdService {
+    /*
+     * Set the unmanned aircraft basic identification (OPEN_DRONE_ID_BASIC_ID).
+     *
+     * Optional when the vehicle or Remote ID module already has its own
+     * built-in serial number configured. Once set, the plugin sends it
+     * immediately and refreshes it periodically.
+     */
+    rpc SetBasicId(SetBasicIdRequest) returns(SetBasicIdResponse) { option (mavsdk.options.async_type) = SYNC; }
+
+    /*
+     * Set the CAA-registered operator ID (OPEN_DRONE_ID_OPERATOR_ID).
+     *
+     * Once set, the plugin sends it immediately and refreshes it periodically.
+     */
+    rpc SetOperatorId(SetOperatorIdRequest) returns(SetOperatorIdResponse) { option (mavsdk.options.async_type) = SYNC; }
+
+    /*
+     * Set the optional self-ID flight description or emergency text (OPEN_DRONE_ID_SELF_ID).
+     *
+     * Once set, the plugin sends it immediately and refreshes it periodically.
+     */
+    rpc SetSelfId(SetSelfIdRequest) returns(SetSelfIdResponse) { option (mavsdk.options.async_type) = SYNC; }
+
+    /*
+     * Set operator location, UA classification, and optional swarm area info (OPEN_DRONE_ID_SYSTEM).
+     *
+     * Once set, the plugin sends OPEN_DRONE_ID_SYSTEM immediately and refreshes
+     * it periodically at 1 Hz so autopilots keep receiving fresh operator
+     * location updates.
+     */
+    rpc SetOperatorLocation(SetOperatorLocationRequest) returns(SetOperatorLocationResponse) { option (mavsdk.options.async_type) = SYNC; }
+
+    /*
+     * Subscribe to Remote ID arm status updates (OPEN_DRONE_ID_ARM_STATUS).
+     */
+    rpc SubscribeArmStatus(SubscribeArmStatusRequest) returns(stream ArmStatusResponse) {}
+}
+
+message SetBasicIdRequest {
+    BasicId basic_id = 1; // Basic ID data to send
+}
+message SetBasicIdResponse {
+    RemoteIdResult remote_id_result = 1;
+}
+
+message SetOperatorIdRequest {
+    OperatorId operator_id = 1; // Operator ID data to send
+}
+message SetOperatorIdResponse {
+    RemoteIdResult remote_id_result = 1;
+}
+
+message SetSelfIdRequest {
+    SelfId self_id = 1; // Self ID data to send
+}
+message SetSelfIdResponse {
+    RemoteIdResult remote_id_result = 1;
+}
+
+message SetOperatorLocationRequest {
+    OperatorLocation operator_location = 1; // Operator location and system data to send
+}
+message SetOperatorLocationResponse {
+    RemoteIdResult remote_id_result = 1;
+}
+
+message SubscribeArmStatusRequest {}
+message ArmStatusResponse {
+    ArmStatusInfo arm_status = 1; // Latest Remote ID arm status
+}
+
+// Indicates the format for the uas_id field in BasicId.
+enum IdType {
+    ID_TYPE_NONE = 0; // No type defined.
+    ID_TYPE_SERIAL_NUMBER = 1; // Manufacturer Serial Number (ANSI/CTA-2063 format).
+    ID_TYPE_CAA_REGISTRATION_ID = 2; // CAA (Civil Aviation Authority) registered ID. Format: [ICAO Country Code].[CAA Assigned ID].
+    ID_TYPE_UTM_ASSIGNED_UUID = 3; // UTM (Unmanned Traffic Management) assigned UUID (RFC4122).
+    ID_TYPE_SPECIFIC_SESSION_ID = 4; // A 20 byte ID for a specific flight/session.
+}
+
+// Indicates the type of UA (Unmanned Aircraft).
+enum UaType {
+    UA_TYPE_NONE = 0; // No UA type defined.
+    UA_TYPE_AEROPLANE = 1; // Aeroplane/Airplane. Fixed wing.
+    UA_TYPE_HELICOPTER_OR_MULTIROTOR = 2; // Helicopter or multirotor.
+    UA_TYPE_GYROPLANE = 3; // Gyroplane.
+    UA_TYPE_HYBRID_LIFT = 4; // VTOL (Vertical Take-Off and Landing). Fixed wing aircraft that can take off vertically.
+    UA_TYPE_ORNITHOPTER = 5; // Ornithopter.
+    UA_TYPE_GLIDER = 6; // Glider.
+    UA_TYPE_KITE = 7; // Kite.
+    UA_TYPE_FREE_BALLOON = 8; // Free Balloon.
+    UA_TYPE_CAPTIVE_BALLOON = 9; // Captive Balloon.
+    UA_TYPE_AIRSHIP = 10; // Airship. E.g. a blimp.
+    UA_TYPE_FREE_FALL_PARACHUTE = 11; // Free Fall/Parachute (unpowered).
+    UA_TYPE_ROCKET = 12; // Rocket.
+    UA_TYPE_TETHERED_POWERED_AIRCRAFT = 13; // Tethered powered aircraft.
+    UA_TYPE_GROUND_OBSTACLE = 14; // Ground Obstacle.
+    UA_TYPE_OTHER = 15; // Other type of aircraft not listed earlier.
+}
+
+// Indicates the type of the operator_id field in OperatorId.
+enum OperatorIdType {
+    OPERATOR_ID_TYPE_CAA = 0; // CAA (Civil Aviation Authority) registered operator ID.
+}
+
+// Indicates the type of the description field in SelfId.
+enum DescriptionType {
+    DESCRIPTION_TYPE_TEXT = 0; // Optional free-form text description of the purpose of the flight.
+    DESCRIPTION_TYPE_EMERGENCY = 1; // Optional additional clarification when status is emergency.
+    DESCRIPTION_TYPE_EXTENDED_STATUS = 2; // Optional additional clarification when status is not emergency.
+}
+
+// Specifies the operator location type.
+enum OperatorLocationType {
+    OPERATOR_LOCATION_TYPE_TAKEOFF = 0; // The location/altitude of the operator is the same as the take-off location.
+    OPERATOR_LOCATION_TYPE_LIVE_GNSS = 1; // The location/altitude of the operator is dynamic (e.g. based on live GNSS data).
+    OPERATOR_LOCATION_TYPE_FIXED = 2; // The location/altitude of the operator are fixed values.
+}
+
+// Specifies the classification type of the UA.
+enum ClassificationType {
+    CLASSIFICATION_TYPE_UNDECLARED = 0; // The classification type for the UA is undeclared.
+    CLASSIFICATION_TYPE_EU = 1; // The classification type for the UA follows EU (European Union) specifications.
+}
+
+// EU category for the UA when classification_type is CLASSIFICATION_TYPE_EU.
+enum CategoryEu {
+    CATEGORY_EU_UNDECLARED = 0; // Undeclared.
+    CATEGORY_EU_OPEN = 1; // Open category.
+    CATEGORY_EU_SPECIFIC = 2; // Specific category.
+    CATEGORY_EU_CERTIFIED = 3; // Certified category.
+}
+
+// EU class for the UA when classification_type is CLASSIFICATION_TYPE_EU.
+enum ClassEu {
+    CLASS_EU_UNDECLARED = 0; // Undeclared.
+    CLASS_EU_CLASS_0 = 1; // Class 0.
+    CLASS_EU_CLASS_1 = 2; // Class 1.
+    CLASS_EU_CLASS_2 = 3; // Class 2.
+    CLASS_EU_CLASS_3 = 4; // Class 3.
+    CLASS_EU_CLASS_4 = 5; // Class 4.
+    CLASS_EU_CLASS_5 = 6; // Class 5.
+    CLASS_EU_CLASS_6 = 7; // Class 6.
+}
+
+// Remote ID arming readiness status (OPEN_DRONE_ID_ARM_STATUS).
+enum ArmStatus {
+    ARM_STATUS_UNKNOWN = 0; // Arm status has not been received yet or is unknown.
+    ARM_STATUS_GOOD_TO_ARM = 1; // Passing Remote ID arming checks.
+    ARM_STATUS_PRE_ARM_FAIL_GENERIC = 2; // Generic arming failure, see error string for details.
+}
+
+// Basic UA identification (OPEN_DRONE_ID_BASIC_ID).
+message BasicId {
+    IdType id_type = 1; // Format of the uas_id field.
+    UaType ua_type = 2; // Type of UA (Unmanned Aircraft).
+    string uas_id = 3; // UAS ID (up to 20 ASCII characters).
+}
+
+// Operator registration ID (OPEN_DRONE_ID_OPERATOR_ID).
+message OperatorId {
+    OperatorIdType operator_id_type = 1; // Type of the operator_id field.
+    string operator_id = 2; // Operator ID (up to 20 ASCII characters).
+}
+
+// Self-ID flight description or emergency text (OPEN_DRONE_ID_SELF_ID).
+message SelfId {
+    DescriptionType description_type = 1; // Type of the description field.
+    string description = 2; // Description text (up to 23 ASCII characters).
+}
+
+// Operator location, UA classification, and swarm area info (OPEN_DRONE_ID_SYSTEM).
+message OperatorLocation {
+    OperatorLocationType location_type = 1; // How the operator location is determined.
+    double latitude_deg = 2 [(mavsdk.options.default_value)="NaN"]; // Operator latitude in degrees (-90 to +90, NaN if unknown).
+    double longitude_deg = 3 [(mavsdk.options.default_value)="NaN"]; // Operator longitude in degrees (-180 to +180, NaN if unknown).
+    float altitude_geodetic_m = 4 [(mavsdk.options.default_value)="NaN"]; // Operator geodetic altitude (WGS84) in meters (NaN if unknown).
+    ClassificationType classification_type = 5; // Classification type of the UA.
+    CategoryEu category_eu = 6; // EU category (used when classification_type is CLASSIFICATION_TYPE_EU).
+    ClassEu class_eu = 7; // EU class (used when classification_type is CLASSIFICATION_TYPE_EU).
+    uint32 area_count = 8; // Number of aircraft in the group/formation (0 or 1 for a single UA; wire defaults to 1 if 0).
+    uint32 area_radius_m = 9; // Radius of the cylindrical area of the group/formation in meters (0 for a single UA).
+    float area_ceiling_m = 10 [(mavsdk.options.default_value)="NaN"]; // Area operations ceiling (WGS84) in meters (NaN if unknown).
+    float area_floor_m = 11 [(mavsdk.options.default_value)="NaN"]; // Area operations floor (WGS84) in meters (NaN if unknown).
+    uint64 time_utc_us = 12; // UTC Unix timestamp in microseconds (0 to stamp automatically from the host system UTC clock on each send).
+}
+
+// Remote ID arm status report (OPEN_DRONE_ID_ARM_STATUS).
+message ArmStatusInfo {
+    ArmStatus status = 1; // Status level indicating if arming is allowed.
+    string error = 2; // Human-readable error message (empty when status is ARM_STATUS_GOOD_TO_ARM).
+}
+
+// Result type.
+message RemoteIdResult {
+    // Possible results returned for remote_id requests.
+    enum Result {
+        RESULT_UNKNOWN = 0; // Unknown result
+        RESULT_SUCCESS = 1; // Request succeeded
+        RESULT_NO_SYSTEM = 2; // No system is connected
+        RESULT_CONNECTION_ERROR = 3; // Connection error
+        RESULT_INVALID_ARGUMENT = 4; // Invalid argument (e.g. string too long or out-of-range coordinates)
+        RESULT_ERROR = 5; // Error
+    }
+
+    Result result = 1; // Result enum value
+    string result_str = 2; // Human-readable English string describing the result
+}

@@ -9,10 +9,12 @@ option java_outer_classname = "ServerUtilityProto";
 
 /*
  * Utility for onboard MAVSDK instances for common "server" tasks.
+ *
+ * SendStatusText is deprecated, use TelemetryServer.PublishStatusText instead.
  */
 service ServerUtilityService {
-  // Sends a statustext.
-  rpc SendStatusText(SendStatusTextRequest) returns(SendStatusTextResponse) { option (mavsdk.options.async_type) = SYNC; }
+  // Sends a statustext (deprecated, use TelemetryServer.PublishStatusText instead)
+  rpc SendStatusText(SendStatusTextRequest) returns(SendStatusTextResponse) { option (mavsdk.options.async_type) = SYNC; option deprecated = true; }
 }
 
 // Status types.

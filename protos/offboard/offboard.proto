@@ -20,21 +20,36 @@ option java_outer_classname = "OffboardProto";
 service OffboardService {
     /*
      * Start offboard control.
+     *
+     * Switches the vehicle into offboard mode when automatic mode switching is enabled
+     * (the default). When automatic mode switching is disabled in `Config`, verifies
+     * that a setpoint has been set without changing the vehicle's flight mode.
      */
     rpc Start(StartRequest) returns(StartResponse) {}
     /*
      * Stop offboard control.
      *
-     * The vehicle will be put into Hold mode: https://docs.px4.io/main/en/flight_modes_mc/hold.html
+     * Stops sending setpoints. When automatic mode switching is enabled (the default),
+     * the vehicle is also put into Hold mode: https://docs.px4.io/main/en/flight_modes_mc/hold.html
+     * When automatic mode switching is disabled in `Config`, setpoints stop without
+     * changing the vehicle's flight mode.
      */
     rpc Stop(StopRequest) returns(StopResponse) {}
     /*
      * Check if offboard control is active.
      *
-     * True means that the vehicle is in offboard mode and we are actively sending
-     * setpoints.
+     * True means that we are actively sending setpoints (and, when automatic mode
+     * switching is enabled, that the vehicle is in offboard mode).
      */
     rpc IsActive(IsActiveRequest) returns(IsActiveResponse) { option (mavsdk.options.async_type) = SYNC; }
+    /*
+     * Get current configuration.
+     */
+    rpc GetConfig(GetConfigRequest) returns(GetConfigResponse) { option (mavsdk.options.async_type) = SYNC; }
+    /*
+     * Set configuration.
+     */
+    rpc SetConfig(SetConfigRequest) returns(SetConfigResponse) { option (mavsdk.options.async_type) = SYNC; }
     /*
      * Set the attitude in terms of roll, pitch and yaw in degrees with thrust.
      */
@@ -95,6 +110,18 @@ message StopResponse {
 message IsActiveRequest {}
 message IsActiveResponse {
     bool is_active = 1; // True if offboard is active
+}
+
+message GetConfigRequest {}
+message GetConfigResponse {
+    Config config = 1; // The current configuration
+}
+
+message SetConfigRequest {
+    Config config = 1; // The new configuration to be set
+}
+message SetConfigResponse {
+    OffboardResult offboard_result = 1;
 }
 
 message SetAttitudeRequest {
@@ -261,6 +288,11 @@ message AccelerationNed {
     float north_m_s2 = 1; // Acceleration North (in metres/second^2)
     float east_m_s2 = 2; // Acceleration East (in metres/second^2)
     float down_m_s2 = 3; // Acceleration Down (in metres/second^2)
+}
+
+// Configuration for offboard control.
+message Config {
+    bool automatic_mode_switching = 1 [(mavsdk.options.default_value)="true"]; // Automatically switch flight modes on start/stop and stop streaming setpoints if the vehicle leaves offboard mode. Disable to manage flight modes externally (e.g. via RC switch) or to stop streaming setpoints without switching to Hold mode.
 }
 
 // Result type.
